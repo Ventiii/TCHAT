@@ -60,7 +60,7 @@ python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda
 
 ## 预训练模型权重
 
-最终生成器权重统一命名为 `TCHAT_pretrained.pth`。计划在 [v1.0.0 Release](https://github.com/Ventiii/TCHAT/releases/tag/v1.0.0) 中提供下载，**目前尚未发布**。获得权重后放置在 `meteor_sr/TCHAT/checkpoints/TCHAT_pretrained.pth`。测试和推理配置均严格加载其中的 `params_ema`。
+最终生成器权重统一命名为 `TCHAT_pretrained.pth`，可从 [v1.0.0 Release](https://github.com/Ventiii/TCHAT/releases/tag/v1.0.0) 的[权重附件](https://github.com/Ventiii/TCHAT/releases/download/v1.0.0/TCHAT_pretrained.pth)下载。获得权重后放置在 `meteor_sr/TCHAT/checkpoints/TCHAT_pretrained.pth`。测试和推理配置均严格加载其中的 `params_ema`。
 
 下载后可校验文件完整性：
 
@@ -112,7 +112,7 @@ python src/analysis/plot_era5_pred.py --basin NA
 
 ## 代码与模型可用性
 
-公开目录提供训练、配对测试、无真值推理和可视化代码。最终权重尚待作为 Release 附件上传。本地 `release_assets/` 仅用于发布准备，已被 Git 忽略。该权重只包含生成器的 `params` 和 `params_ema`；完整恢复原训练还需其他训练状态。原始数据及数据集划分名单不随仓库发布。
+公开目录提供训练、配对测试、无真值推理和可视化代码。最终权重已作为 v1.0.0 Release 附件发布。本地 `release_assets/` 仅用于发布准备，已被 Git 忽略。该权重只包含生成器的 `params` 和 `params_ema`；完整恢复原训练还需其他训练状态。原始数据及数据集划分名单不随仓库发布。
 
 TCHAT 自有代码采用 [Apache-2.0](LICENSE)；预训练模型权重单独采用 [CC BY-NC 4.0](MODEL_LICENSE.md)，其[正式许可文本](LICENSES/CC-BY-NC-4.0.txt)随仓库提供。第三方代码仍受各自原有许可约束。
 
