@@ -1,0 +1,165 @@
+# general settings
+name: TCHAT_train
+model_type: TCHATModel
+scale: 5
+num_gpu: auto
+manual_seed: 0
+
+# dataset and data loader settings
+datasets:
+  train:
+    name: TCHAT_train
+    type: PairedDynamicChansDataset
+    dataroot_gt: ../../data/GT_HWIND
+    dataroot_lq: ../../data/LQ_ERA5
+    lon_lat_cen: ['lon','lat','center']
+    channel: ['u','v','wind']
+    normalize: [[-80,80],[-80,80],[0,80]]
+    extra_chan: ['pres','mask']
+    extra_norm: [[93500,102500],[0,1]]
+    chan_gan_need: ['mask']
+    meta_info_file: ../../data/dataset_info/data_train.txt
+    io_backend:
+      type: disk
+
+    gt_size: 160
+    lq_size: 32
+    use_hflip: true
+    use_rot: true
+    # data loader
+    use_shuffle: true
+    num_worker_per_gpu: 4
+    batch_size_per_gpu: 4
+    dataset_enlarge_ratio: 1
+    prefetch_mode: ~
+
+
+  val_1:
+    name: TCHAT_val
+    type: PairedDynamicChansDataset
+    dataroot_gt: ../../data/GT_HWIND
+    dataroot_lq: ../../data/LQ_ERA5
+    meta_info_file: ../../data/dataset_info/data_val.txt
+    channel: ['u','v','wind']
+    normalize: [[-80,80],[-80,80],[0,80]]
+    extra_chan: ['pres','mask']
+    extra_norm: [[93500,102500],[0,1]]
+    io_backend:
+      type: disk
+
+# network structures
+network_g:
+  type: HAT
+  upscale: 5
+  in_chans: 5
+  out_chans: 3
+  img_size: 32
+  window_size: 16
+  compress_ratio: 3
+  squeeze_factor: 30
+  conv_scale: 0.01
+  overlap_ratio: 0.5
+  img_range: 1.
+  depths: [6, 6, 6, 6, 6, 6]
+  embed_dim: 180
+  num_heads: [6, 6, 6, 6, 6, 6]
+  mlp_ratio: 2
+  upsampler: 'pixelshuffle'
+  resi_connection: '1conv'
+
+network_d:
+  type: UNetDiscriminatorSN
+  num_in_ch: 4
+  num_feat: 64
+  skip_connection: True
+
+# path
+path:
+  pretrain_network_g: ~
+  strict_load_g: true
+  param_key_g: 'params_ema'
+
+# training settings
+train:
+  ema_decay: 0.999
+  optim_g:
+    type: Adam
+    lr: !!float 1e-4
+    weight_decay: 0
+    betas: [0.9, 0.99]
+  optim_d:
+    type: Adam
+    lr: !!float 1e-4
+    weight_decay: 0
+    betas: [0.9, 0.99]
+
+  scheduler:
+    type: MultiStepLR
+    milestones: [400000]
+    gamma: 0.5
+
+  total_iter: 500000
+  warmup_iter: -1  # no warm up
+
+  # losses
+  pixel_opt:
+    type: GaussianDecayL1Loss
+    loss_weight: 1.0
+    sigma: 40.0
+    reduction: mean
+
+  # Feature Matching Loss
+  feat_opt:
+    type: GANFeatLoss
+    criterion: l1
+    lambda_feat: 1
+
+  # gan loss
+  gan_opt:
+    type: GANLoss
+    gan_type: wgan
+    real_label_val: 1.0
+    fake_label_val: 0.0
+    loss_weight: !!float 1e-1
+
+
+  is_wgan_gp: True
+  lambda_gp: 10.0
+  net_d_iters: 10
+  net_d_init_iters: 0
+
+# Validation used during training.
+val:
+  val_freq: !!float 200
+  save_img: true
+  pbar: False
+  channel: ['u','v','wind']
+  normalize: [[-80,80],[-80,80],[0,80]]
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 3
+      test_y_channel: false
+      better: higher  # the higher, the better. Default: higher
+    ssim:
+      type: calculate_ssim
+      crop_border: 3
+      test_y_channel: false
+      better: higher  # the higher, the better. Default: higher
+    mse:
+      type: calculate_mse
+      crop_border: 3
+      normalize: [[-80,80],[-80,80],[0,80]]
+      test_y_channel: false
+      better: lower  # the lower, the better. Default: lower
+
+# logging settings
+logger:
+  print_freq: 1000
+  save_checkpoint_freq: !!float 1000
+  use_tb_logger: true
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500

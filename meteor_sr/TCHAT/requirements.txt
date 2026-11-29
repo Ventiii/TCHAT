@@ -1,0 +1,14 @@
+addict
+einops
+future
+lmdb
+matplotlib
+numpy
+opencv-python
+Pillow
+PyYAML
+requests
+scikit-image
+scipy
+tensorboard
+tqdm
